@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * Enabled with {@code -Dserverexitguard.selfTest=true}. 30 seconds after startup it
  * throws from a server tick, which crashes the server, and then makes the shutdown
- * save fail the way a broken sub-level save does ("Exception stopping the server"):
+ * save fail ("Exception stopping the server"):
  * <ul>
  *   <li>{@code -Dserverexitguard.selfTestMode=throw} (default): throws while saving a level.</li>
  *   <li>{@code -Dserverexitguard.selfTestMode=hang}: blocks the server thread while saving.</li>
@@ -34,10 +34,9 @@ final class SelfTest {
                 CRASH_AFTER_MS / 1000, hang ? "hang" : "throw");
 
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
-            if (System.currentTimeMillis() < crashAt) {
+            if (System.currentTimeMillis() < crashAt || !crashed.compareAndSet(false, true)) {
                 return;
             }
-            crashed.set(true);
             Thread keeper = new Thread(SelfTest::sleepForever, "ServerExitGuard-selftest-keeper");
             keeper.setDaemon(false);
             keeper.start();

@@ -51,7 +51,7 @@ JVM system properties (with the itzg/minecraft-server image, use `JVM_DD_OPTS`):
 | `serverexitguard.deadGraceSeconds` | 60 | How long a dead server thread may leave the JVM running |
 | `serverexitguard.stopGraceSeconds` | 300 | How long a stop may take while the server thread is alive |
 | `serverexitguard.selfTest` | false | Test only: crash the server 30 s after startup and keep the JVM alive |
-| `serverexitguard.selfTestMode` | `dead` | Test only: `hang` also blocks the server thread while stopping |
+| `serverexitguard.selfTestMode` | `throw` | Test only: `throw` makes the shutdown save throw, `hang` blocks the server thread while saving |
 
 Never enable the self test on a real server.
 

@@ -41,7 +41,7 @@ JVM のシステムプロパティで設定します（itzg/minecraft-server の
 | `serverexitguard.deadGraceSeconds` | 60 | サーバーのスレッドが終わったあと、JVM が動いたままでいてよい秒数 |
 | `serverexitguard.stopGraceSeconds` | 300 | サーバーのスレッドが生きたまま、停止処理にかかってよい秒数 |
 | `serverexitguard.selfTest` | false | テスト用：起動 30 秒後にサーバーをクラッシュさせ、JVM を生かしたままにする |
-| `serverexitguard.selfTestMode` | `dead` | テスト用：`hang` にすると、停止中にサーバーのスレッドも止める |
+| `serverexitguard.selfTestMode` | `throw` | テスト用：`throw` は終了時の保存で例外を出し、`hang` は保存中にサーバーのスレッドを止める |
 
 本番のサーバーでセルフテストを有効にしないでください。
 
