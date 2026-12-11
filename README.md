@@ -1,5 +1,7 @@
 # Server Exit Guard
 
+[日本語](README.ja.md)
+
 A server-only NeoForge mod (Minecraft 1.21.1) that ends the JVM when the dedicated server
 has stopped but the process keeps running.
 
@@ -24,6 +26,22 @@ container's stop timeout (`stop_grace_period`), so `docker stop` is never cut sh
 It does not cover failures before the server has started (for example a mod that fails to
 load), because it only starts watching once the server is up.
 
+## Installation
+
+Put `serverexitguard-neoforge-1.21.1-<version>.jar` from the
+[Releases](https://github.com/yattulab/server-exit-guard/releases) into the server's `mods/` folder.
+It only runs on a dedicated server, so clients don't need it. Make sure the container restarts on exit,
+for example with Docker Compose:
+
+```yaml
+services:
+  minecraft:
+    image: itzg/minecraft-server
+    restart: unless-stopped
+```
+
+When the guard ends the JVM, it logs the reason, also writes it to stderr, and exits with code 1.
+
 ## Settings
 
 JVM system properties (with the itzg/minecraft-server image, use `JVM_DD_OPTS`):
@@ -37,10 +55,12 @@ JVM system properties (with the itzg/minecraft-server image, use `JVM_DD_OPTS`):
 
 Never enable the self test on a real server.
 
-## Build
+## Building
 
-```
-./gradlew build
-```
+Install JDK 21 and run `./gradlew build`. The jar ends up in `build/libs/`. GitHub Actions builds every
+push and uploads the jar.
 
-The jar is written to `build/libs/`. It is server-only: clients don't need it.
+## License
+
+[Apache License 2.0](LICENSE). The Gradle build files are based on the NeoForge mod template, which is
+MIT-licensed (see [TEMPLATE_LICENSE.txt](TEMPLATE_LICENSE.txt)).

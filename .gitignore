@@ -25,5 +25,3 @@ run-data
 
 repo
 
-# BlueMap deployment-local config
-bluemap/sable-sublevels-config.js
