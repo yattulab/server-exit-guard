@@ -26,6 +26,14 @@ container's stop timeout (`stop_grace_period`), so `docker stop` is never cut sh
 It does not cover failures before the server has started (for example a mod that fails to
 load), because it only starts watching once the server is up.
 
+### Finding out where a stop hangs
+
+When a stop has taken 30 s, the guard logs the server thread's stack, followed by the thread that
+holds the lock it waits for (if any). It does this again every 30 s while the stop goes on. The first
+time, it also writes the stacks of all threads to `logs/serverexitguard-threads-<time>.txt`. The dump
+is taken inside the JVM, so no `jstack` or signal is needed. If the server thread has ended but the JVM
+keeps running, the guard logs which non-daemon threads are keeping it alive before it exits.
+
 ## Installation
 
 Put `serverexitguard-neoforge-1.21.1-<version>.jar` from the
@@ -50,6 +58,8 @@ JVM system properties (with the itzg/minecraft-server image, use `JVM_DD_OPTS`):
 |---|---|---|
 | `serverexitguard.deadGraceSeconds` | 60 | How long a dead server thread may leave the JVM running |
 | `serverexitguard.stopGraceSeconds` | 300 | How long a stop may take while the server thread is alive |
+| `serverexitguard.dumpAfterSeconds` | 30 | How long a stop may take before the threads are recorded (0 turns this off) |
+| `serverexitguard.dumpEverySeconds` | 30 | How often the server thread is logged again while the stop goes on |
 | `serverexitguard.selfTest` | false | Test only: crash the server 30 s after startup and keep the JVM alive |
 | `serverexitguard.selfTestMode` | `throw` | Test only: `throw` makes the shutdown save throw, `hang` blocks the server thread while saving |
 

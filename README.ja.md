@@ -19,6 +19,10 @@ Minecraft 1.21.1 の NeoForge サーバー用の mod です。専用サーバー
 
 サーバーが起動する前の失敗（たとえば mod の読み込みに失敗したとき）は対象外です。見張りを始めるのはサーバーが起動してからです。
 
+### 停止が止まった場所を調べる
+
+停止処理が 30 秒続くと、サーバーのスレッドのスタックをログに出します。そのスレッドがロックを待っていれば、ロックを持っているスレッドのスタックも続けて出します。停止が続くあいだは 30 秒ごとに繰り返し、1 回目にはすべてのスレッドのスタックを `logs/serverexitguard-threads-<日時>.txt` にも書き出します。JVM の中で取るので、`jstack` もシグナルも要りません。サーバーのスレッドが終わったのに JVM が動き続けるときは、終了する前に、JVM を動かし続けているデーモンでないスレッドの名前をログに出します。
+
 ## 導入
 
 [Releases](https://github.com/yattulab/server-exit-guard/releases) の `serverexitguard-neoforge-1.21.1-<version>.jar` をサーバーの `mods/` フォルダに入れます。専用サーバーでだけ動くので、クライアントには要りません。コンテナが終了したら再起動するようにしておいてください。Docker Compose なら次のとおりです。
@@ -40,6 +44,8 @@ JVM のシステムプロパティで設定します（itzg/minecraft-server の
 |---|---|---|
 | `serverexitguard.deadGraceSeconds` | 60 | サーバーのスレッドが終わったあと、JVM が動いたままでいてよい秒数 |
 | `serverexitguard.stopGraceSeconds` | 300 | サーバーのスレッドが生きたまま、停止処理にかかってよい秒数 |
+| `serverexitguard.dumpAfterSeconds` | 30 | 停止処理が何秒続いたらスレッドの状態を記録するか（0 で無効） |
+| `serverexitguard.dumpEverySeconds` | 30 | 停止処理が続くあいだ、サーバーのスレッドを何秒ごとに記録し直すか |
 | `serverexitguard.selfTest` | false | テスト用：起動 30 秒後にサーバーをクラッシュさせ、JVM を生かしたままにする |
 | `serverexitguard.selfTestMode` | `throw` | テスト用：`throw` は終了時の保存で例外を出し、`hang` は保存中にサーバーのスレッドを止める |
 
